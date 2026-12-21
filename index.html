@@ -75,7 +75,8 @@ footer{font-size:12px;color:#BDBDBD;padding:12px 2px}
 <script>
 const $=id=>document.getElementById(id);
 let newRows=[],historySet=new Set(),currentNewSet=new Set();
-const STORE='indianContactExtractorHistoryV2';\nlet masterImportSummary={entries:0,added:0,duplicates:0,errors:[]};
+const STORE='indianContactExtractorHistoryV2';
+let masterImportSummary={entries:0,added:0,duplicates:0,errors:[]};
 try{historySet=new Set(JSON.parse(localStorage.getItem(STORE)||'[]').map(normalizeCandidate).filter(Boolean));}catch(e){}
 updateHistoryLabel();
 function updateHistoryLabel(){$('historyStatus').textContent='Saved unique numbers in this browser: '+historySet.size;$('masterStats').textContent='Master database: '+historySet.size+' unique phone numbers saved.';}
