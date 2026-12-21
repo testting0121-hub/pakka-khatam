@@ -3,27 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
 <title>Indian Contact Extractor</title>
 <style>
-:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#18212f;background:#f4f6fa}
-*{box-sizing:border-box}body{margin:0;padding:22px}.wrap{max-width:900px;margin:auto}
-header{margin:8px 0 22px}h1{font-size:clamp(25px,5vw,36px);margin:0 0 7px}p{color:#536174;line-height:1.5}
-.panel{background:white;border:1px solid #e0e5ed;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 14px #1d2c4410}
-h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-label{font-weight:650;font-size:14px;display:block;margin:8px 0 6px}
-input[type=text],input[type=number],input[type=file]{width:100%;padding:11px;border:1px solid #cbd4e1;border-radius:9px;background:#fff}
-input[type=file]{padding:10px}button{border:0;border-radius:10px;padding:12px 16px;background:#155eef;color:white;font-weight:700;cursor:pointer}
-button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#e9eef7;color:#1d3557}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stat{background:#f5f7fb;border-radius:11px;padding:13px}.stat b{font-size:25px;display:block}.stat span{font-size:12px;color:#617086}
-#status{white-space:pre-wrap;color:#35445a;font-size:14px;margin-top:12px}.hint{font-size:13px;color:#66758a}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:8px;border-bottom:1px solid #e7ebf1;text-align:left}
-.tablewrap{overflow:auto;max-height:310px}.ok{color:#087443}.warn{color:#a15b00}.danger{color:#b42318}
-footer{font-size:12px;color:#66758a;padding:12px 2px}
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#080808;color:#F5F5F5}
+*{box-sizing:border-box}body{margin:0;padding:18px 14px;background:#080808;color:#F5F5F5}.wrap{max-width:960px;margin:auto}
+header{margin:8px 0 22px}h1{font-size:clamp(25px,5vw,36px);margin:0 0 7px;letter-spacing:-.6px}p{color:#BDBDBD;line-height:1.5;margin:8px 0}
+.panel{background:#141414;border:1px solid #292929;border-radius:14px;padding:17px;margin:14px 0}
+h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label{font-weight:650;font-size:13px;display:block;margin:8px 0 6px;color:#F5F5F5}
+input[type=text],input[type=number],input[type=file]{width:100%;padding:11px;border:1px solid #393939;border-radius:9px;background:#0D0D0D;color:#F5F5F5;min-width:0}
+input:focus,button:focus-visible{outline:2px solid #BDBDBD;outline-offset:2px}
+input[type=file]{padding:9px}button{border:1px solid #BDBDBD;border-radius:9px;padding:11px 15px;background:#F5F5F5;color:#080808;font-weight:750;cursor:pointer;min-height:42px}
+button:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#202020;color:#F5F5F5;border-color:#444}.danger{background:#251414;color:#ffb4b4;border-color:#603333}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}.stat{background:#0D0D0D;border:1px solid #292929;border-radius:10px;padding:12px}.stat b{font-size:clamp(21px,4vw,27px);display:block;font-variant-numeric:tabular-nums}.stat span{font-size:11px;color:#BDBDBD;line-height:1.35;display:block;margin-top:3px}
+.final{border:1px solid #4ADE80;background:#101a13}.final b,.ok{color:#4ADE80}.hint{font-size:12px;color:#BDBDBD}
+#status{white-space:pre-wrap;color:#F5F5F5;font-size:13px;margin-top:12px;min-height:20px}
+progress{width:100%;height:9px;accent-color:#4ADE80;margin-top:8px;display:none}
+.tablewrap{overflow:auto;max-height:340px;margin-top:14px;border:1px solid #292929;border-radius:9px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:420px}td,th{padding:9px;border-bottom:1px solid #292929;text-align:left}th{color:#BDBDBD;background:#101010;position:sticky;top:0}
+footer{font-size:12px;color:#BDBDBD;padding:12px 2px}
+@media(max-width:520px){body{padding:12px 10px}.panel{padding:14px}.actions button{flex:1 1 135px}}
 </style>
 </head>
 <body><main class="wrap">
-<header><h1>Indian Contact Extractor</h1><p>Extract Indian mobile numbers from screenshots, compare them with previously used contacts, remove duplicates, and export XLSX, CSV and VCF files.</p></header>
-
+<header><h1>Indian Contact Extractor</h1><p>Extract Indian mobile numbers from screenshots, compare them with your master list, remove duplicates and export XLSX, CSV or VCF.</p></header>
 <section class="panel">
 <h2>1. Contact naming and output</h2>
 <div class="grid">
@@ -31,128 +35,115 @@ footer{font-size:12px;color:#66758a;padding:12px 2px}
 <div><label for="start">Starting serial number</label><input id="start" type="number" value="1" min="1"></div>
 <div><label for="digits">Serial number digits</label><input id="digits" type="number" value="3" min="1" max="8"></div>
 <div><label for="filename">Output filename (without extension)</label><input id="filename" type="text" value="AM_Contacts"></div>
-</div>
-<p class="hint">Example: am-001, am-002, am-003. Country code is fixed to +91.</p>
+</div><p class="hint">Example: am-001, am-002. Country code is fixed to +91.</p>
 </section>
-
 <section class="panel">
-<h2>2. Upload previously used contact files</h2>
-<label for="historyFiles">Previous XLSX, CSV or VCF files</label>
-<input id="historyFiles" type="file" accept=".xlsx,.xls,.csv,.vcf,text/csv" multiple>
-<p class="hint">Upload your earlier exports here. The app will import their phone numbers and exclude them from the new batch. You can also use the saved history on this browser.</p>
-<div class="actions"><button class="secondary" id="clearHistory">Clear saved browser history</button></div>
+<h2>2. Master database / previously processed contacts</h2>
+<label for="historyFiles">Upload old XLSX, XLS, CSV or VCF files</label>
+<input id="historyFiles" type="file" accept=".xlsx,.xls,.csv,.vcf,text/csv,text/vcard" multiple>
+<p class="hint">You can upload your previous export files or your 20,000-number Excel sheet here whenever available. Numbers are imported and checked by phone number, not by filename.</p>
+<div class="actions"><button class="secondary" id="backup">Download master database backup (CSV)</button><button class="danger" id="clearHistory">Clear saved browser database</button></div>
 <p id="historyStatus" class="hint">Saved unique numbers in this browser: 0</p>
 </section>
-
 <section class="panel">
 <h2>3. Upload new screenshots</h2>
-<label for="screenshots">Choose screenshot images</label>
+<label for="screenshots">Choose screenshot images (multiple allowed)</label>
 <input id="screenshots" type="file" accept="image/*" multiple>
-<p class="hint">Select up to 100 images at once. Images are processed in your browser; they are not uploaded to a server. OCR quality depends on image clarity.</p>
+<p class="hint">Select multiple images at once. OCR runs locally in this browser. Clear, uncropped screenshots give better results.</p>
 <div class="actions"><button id="process">Extract and check duplicates</button></div>
-<div id="status" aria-live="polite"></div>
+<progress id="progress" max="100" value="0"></progress><div id="status" aria-live="polite"></div>
 </section>
-
 <section class="panel">
 <h2>4. Results</h2>
 <div class="stats">
-<div class="stat"><b id="total">0</b><span>Number candidates found</span></div>
-<div class="stat"><b id="unique">0</b><span>New unique numbers</span></div>
-<div class="stat"><b id="oldDup">0</b><span>Already in previous files</span></div>
-<div class="stat"><b id="batchDup">0</b><span>Duplicates in this batch</span></div>
-<div class="stat"><b id="invalid">0</b><span>Invalid / non-Indian</span></div>
+<div class="stat"><b id="total">0</b><span>Valid number occurrences found</span></div>
+<div class="stat"><b id="oldDup">0</b><span>Occurrences already in master list</span></div>
+<div class="stat"><b id="batchDup">0</b><span>Repeated occurrences in this upload</span></div>
+<div class="stat"><b id="invalid">0</b><span>Rejected / invalid candidates</span></div>
+<div class="stat final"><b id="unique">0</b><span>FINAL UNIQUE CONTACTS</span></div>
 </div>
-<div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>First Name</th><th>Country Code</th><th>Phone</th></tr></thead><tbody id="preview"><tr><td colspan="3">No results yet.</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>First Name</th><th>Country Code</th><th>Phone</th></tr></thead><tbody id="preview"><tr><td colspan="3">No results yet.</td></tr></tbody></table></div>
 <div class="actions">
-<button id="xlsx" disabled>Download XLSX</button>
-<button id="csv" disabled>Download CSV</button>
-<button id="vcf" disabled>Download VCF</button>
-<button id="saveHistory" class="secondary" disabled>Save new numbers to browser history</button>
+<button id="xlsx" disabled>Download XLSX</button><button id="csv" disabled>Download CSV</button><button id="vcf" disabled>Download VCF</button><button id="saveHistory" class="secondary" disabled>Save new numbers to master</button>
 </div>
-<p class="hint">The three downloads contain only new unique Indian mobile numbers. Save browser history after processing to automatically exclude these numbers in future sessions on this same browser.</p>
+<p class="hint">All three exports contain exactly the final unique contacts shown above. Save the new numbers to retain them in this browser for next time.</p>
 </section>
-<footer>Privacy: OCR and file comparison run locally in this browser. For cross-device history, upload your previous export files each time. GitHub Pages hosts the app files, not your contacts.</footer>
+<footer>Privacy: contact files and OCR are processed in your browser; phone numbers are not sent to GitHub. Browser storage is local to this browser/device. For use across multiple devices, upload the latest master backup each time. GitHub Pages stores the app code, not a private shared contact database.</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let newRows=[], historySet=new Set(), currentNewSet=new Set();
-const STORE='indianContactExtractorHistoryV1';
-try{historySet=new Set(JSON.parse(localStorage.getItem(STORE)||'[]'));}catch(e){}
+let newRows=[],historySet=new Set(),currentNewSet=new Set();
+const STORE='indianContactExtractorHistoryV2';
+try{historySet=new Set(JSON.parse(localStorage.getItem(STORE)||'[]').map(normalizeCandidate).filter(Boolean));}catch(e){}
 updateHistoryLabel();
-function updateHistoryLabel(){$('historyStatus').textContent=`Saved unique numbers in this browser: ${historySet.size}`;}
+function updateHistoryLabel(){$('historyStatus').textContent='Saved unique numbers in this browser: '+historySet.size;}
 function normalizeCandidate(raw){
-  let s=String(raw).replace(/[^\d+]/g,'');
-  if(s.startsWith('+91')) s=s.slice(3);
-  else if(s.startsWith('91') && s.length===12) s=s.slice(2);
-  else if(s.startsWith('0') && s.length===11) s=s.slice(1);
-  return /^\d{10}$/.test(s) && /^[6-9]/.test(s) ? s : null;
+ let s=String(raw??'').replace(/[^\\d+]/g,'');
+ if(s.startsWith('+91'))s=s.slice(3);
+ else if(s.startsWith('91')&&s.length===12)s=s.slice(2);
+ else if(s.startsWith('0')&&s.length===11)s=s.slice(1);
+ return /^\\d{10}$/.test(s)&&/^[6-9]/.test(s)?s:null;
 }
 function candidates(text){
-  // Match common Indian formats, allowing separators between digits.
-  const matches=text.match(/(?:\+?91[\s().-]*)?(?:0[\s().-]*)?[6-9](?:[\s().-]*\d){9}/g)||[];
-  return matches.map(normalizeCandidate).filter(Boolean);
+ const re=/(?:\\+?91[\\s().-]*)?(?:0[\\s().-]*)?[6-9](?:[\\s().-]*\\d){9}/g;
+ return (String(text).match(re)||[]).map(normalizeCandidate).filter(Boolean);
 }
 async function readHistoryFile(file){
-  const ext=file.name.split('.').pop().toLowerCase();
-  if(ext==='vcf'){
-    const txt=await file.text(); return candidates(txt);
-  }
-  if(ext==='csv'){
-    const txt=await file.text(); return candidates(txt);
-  }
-  if(ext==='xlsx'||ext==='xls'){
-    const data=await file.arrayBuffer(); const wb=XLSX.read(data,{type:'array'});
-    let out=[]; wb.SheetNames.forEach(n=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false}); rows.forEach(r=>r.forEach(v=>{out.push(...candidates(String(v??''))); }));}); return out;
-  }
-  return [];
+ const ext=file.name.split('.').pop().toLowerCase();
+ if(ext==='vcf'||ext==='csv')return candidates(await file.text());
+ if(ext==='xlsx'||ext==='xls'){
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),out=[];
+  wb.SheetNames.forEach(n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false}).forEach(row=>row.forEach(v=>out.push(...candidates(String(v??''))))));
+  return out;
+ }
+ return [];
 }
 $('historyFiles').addEventListener('change',async e=>{
-  const files=[...e.target.files]; let added=0;
-  for(const f of files){try{const nums=await readHistoryFile(f);nums.forEach(n=>{if(!historySet.has(n)){historySet.add(n);added++;}});}catch(err){console.error(err);}}
-  $('historyStatus').textContent=`Loaded ${files.length} previous file(s); ${added} new historical numbers added. Total saved/imported: ${historySet.size}.`;
+ const files=[...e.target.files];let added=0,read=0;
+ if(!window.XLSX){$('historyStatus').textContent='Spreadsheet library did not load. Refresh and try again.';return;}
+ for(const f of files){try{const nums=await readHistoryFile(f);read+=nums.length;nums.forEach(n=>{if(!historySet.has(n)){historySet.add(n);added++;}});}catch(err){console.error(err);}}
+ try{localStorage.setItem(STORE,JSON.stringify([...historySet]));}catch(err){$('historyStatus').textContent='Browser storage is full. Download a backup and keep it safe.';}
+ updateHistoryLabel();$('historyStatus').textContent='Imported '+read+' valid number occurrence(s); '+added+' were new. Master database total: '+historySet.size+'.';
+ e.target.value='';
 });
-$('clearHistory').onclick=()=>{if(confirm('Clear all saved browser history?')){historySet.clear();localStorage.removeItem(STORE);updateHistoryLabel();}};
-function serial(i){const p=$('prefix').value.trim()||'am';const digits=Math.max(1,Math.min(8,Number($('digits').value)||3));const start=Math.max(1,Number($('start').value)||1);return `${p}-${String(start+i).padStart(digits,'0')}`;}
+$('clearHistory').onclick=()=>{if(confirm('Clear the saved master database from this browser? Download a backup first if needed.')){historySet.clear();localStorage.removeItem(STORE);updateHistoryLabel();}};
+$('backup').onclick=()=>{const rows=['Phone',...([...historySet].sort())];download(new Blob([rows.join('\\r\\n')],{type:'text/csv;charset=utf-8'}),'Contact_Master_Backup.csv');};
+function serial(i){const p=$('prefix').value.trim()||'am',d=Math.max(1,Math.min(8,Number($('digits').value)||3)),s=Math.max(1,Number($('start').value)||1);return p+'-'+String(s+i).padStart(d,'0');}
 function setStatus(s){$('status').textContent=s;}
 $('process').onclick=async()=>{
- const files=[...$('screenshots').files]; if(!files.length){setStatus('Please choose screenshot images first.');return;}
- if(!window.Tesseract||!window.XLSX){setStatus('Could not load OCR or spreadsheet library. Check your internet connection and refresh.');return;}
- $('process').disabled=true; ['xlsx','csv','vcf','saveHistory'].forEach(id=>$(id).disabled=true);
- const found=[];let invalidCount=0;
+ const files=[...$('screenshots').files];if(!files.length){setStatus('Please choose screenshot images first.');return;}
+ if(!window.Tesseract||!window.XLSX){setStatus('OCR or spreadsheet library could not load. Check internet and refresh.');return;}
+ $('process').disabled=true;['xlsx','csv','vcf','saveHistory'].forEach(id=>$(id).disabled=true);$('progress').style.display='block';$('progress').value=0;
+ const found=[];let invalidCount=0,worker;
  try{
-  const worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')setStatus(`Processing screenshots... ${Math.round((m.progress||0)*100)}%`);}});
+  worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text'){$('progress').value=Math.round(((files.indexOf(activeFile)+Math.max(0,m.progress||0))/files.length)*100);}}});
   for(let i=0;i<files.length;i++){
-   setStatus(`Reading screenshot ${i+1} of ${files.length}: ${files[i].name}`);
-   const {data:{text}}=await worker.recognize(files[i]);
-   const raw=text.match(/(?:\+?91[\s().-]*)?(?:0[\s().-]*)?[6-9](?:[\s().-]*\d){9}/g)||[];
+   const activeFile=files[i];setStatus('Reading screenshot '+(i+1)+' of '+files.length+': '+activeFile.name);
+   const {data:{text}}=await worker.recognize(activeFile);
+   const raw=text.match(/(?:\\+?91[\\s().-]*)?(?:0[\\s().-]*)?[6-9](?:[\\s().-]*\\d){9}/g)||[];
    raw.forEach(x=>{const n=normalizeCandidate(x);if(n)found.push(n);else invalidCount++;});
+   $('progress').value=Math.round(((i+1)/files.length)*100);
   }
-  await worker.terminate();
-  const batchSeen=new Set(), oldSeen=new Set(), unique=[];
-  found.forEach(n=>{if(historySet.has(n))oldSeen.add(n);else if(batchSeen.has(n)){}else{batchSeen.add(n);unique.push(n);}});
-  const batchDuplicates=Math.max(0,found.length-oldSeen.size-unique.length);
-  newRows=unique.map((phone,i)=>({name:serial(i),code:'+91',phone}));
-  currentNewSet=new Set(unique);
-  $('total').textContent=found.length;
-  $('unique').textContent=unique.length;
-  $('oldDup').textContent=oldSeen.size;
-  $('batchDup').textContent=batchDuplicates;
-  $('invalid').textContent=invalidCount;
-  $('preview').innerHTML= newRows.length ? newRows.slice(0,100).map(r=>`<tr><td>${escapeHtml(r.name)}</td><td>+91</td><td>${r.phone}</td></tr>`).join('') : '<tr><td colspan="3">No new unique Indian mobile numbers found.</td></tr>';
+  await worker.terminate();worker=null;
+  let oldOccurrences=0,batchDuplicates=0;const batchSeen=new Set(),unique=[];
+  found.forEach(n=>{if(historySet.has(n))oldOccurrences++;else if(batchSeen.has(n))batchDuplicates++;else{batchSeen.add(n);unique.push(n);}});
+  newRows=unique.map((phone,i)=>({name:serial(i),code:'+91',phone}));currentNewSet=new Set(unique);
+  $('total').textContent=found.length;$('oldDup').textContent=oldOccurrences;$('batchDup').textContent=batchDuplicates;$('invalid').textContent=invalidCount;$('unique').textContent=unique.length;
+  $('preview').innerHTML=newRows.length?newRows.slice(0,150).map(r=>'<tr><td>'+escapeHtml(r.name)+'</td><td>+91</td><td>'+r.phone+'</td></tr>').join(''):'<tr><td colspan="3">No new unique Indian mobile numbers found.</td></tr>';
   ['xlsx','csv','vcf','saveHistory'].forEach(id=>$(id).disabled=!newRows.length);
-  setStatus(`Completed. Found ${found.length} valid Indian-number occurrences. ${oldSeen.size} numbers were already in previous files/history; ${batchDuplicates} repeated occurrences were removed within this batch; ${unique.length} new unique numbers remain.`);
- }catch(err){console.error(err);setStatus('Processing failed: '+err.message+'\nTry clearer screenshots or fewer images per batch.');}
+  setStatus('Completed. '+found.length+' valid occurrences found. '+oldOccurrences+' already existed in the master list; '+batchDuplicates+' repeated occurrences removed from this upload. '+unique.length+' final unique contact(s) ready to export.');
+ }catch(err){console.error(err);if(worker)await worker.terminate();setStatus('Processing failed: '+err.message+'\\nTry clearer screenshots or fewer images.');}
  finally{$('process').disabled=false;}
 };
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function filename(){return ($('filename').value.trim()||'AM_Contacts').replace(/[\\/:*?"<>|]/g,'_');}
-function csvText(){return ['First Name,Country Code,Phone',...newRows.map(r=>[r.name,r.code,r.phone].join(','))].join('\r\n');}
-function download(blob,name){const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function csvText(){return ['First Name,Country Code,Phone',...newRows.map(r=>[r.name,r.code,r.phone].join(','))].join('\\r\\n');}
+function download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('xlsx').onclick=()=>{const ws=XLSX.utils.json_to_sheet(newRows.map(r=>({'First Name':r.name,'Country Code':r.code,'Phone':r.phone})));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Contacts');XLSX.writeFile(wb,filename()+'.xlsx');};
 $('csv').onclick=()=>download(new Blob([csvText()],{type:'text/csv;charset=utf-8'}),filename()+'.csv');
-$('vcf').onclick=()=>{const v=newRows.map(r=>`BEGIN:VCARD\r\nVERSION:3.0\r\nFN:${r.name}\r\nN:${r.name};;;;\r\nTEL;TYPE=CELL:${r.code}${r.phone}\r\nEND:VCARD`).join('\r\n');download(new Blob([v],{type:'text/vcard;charset=utf-8'}),filename()+'.vcf');};
-$('saveHistory').onclick=()=>{currentNewSet.forEach(n=>historySet.add(n));localStorage.setItem(STORE,JSON.stringify([...historySet]));updateHistoryLabel();setStatus(`Saved ${currentNewSet.size} new numbers. Browser history now contains ${historySet.size} unique numbers.`);};
+$('vcf').onclick=()=>{const v=newRows.map(r=>'BEGIN:VCARD\\r\\nVERSION:3.0\\r\\nFN:'+r.name+'\\r\\nN:'+r.name+';;;;\\r\\nTEL;TYPE=CELL:'+r.code+r.phone+'\\r\\nEND:VCARD').join('\\r\\n');download(new Blob([v],{type:'text/vcard;charset=utf-8'}),filename()+'.vcf');};
+$('saveHistory').onclick=()=>{currentNewSet.forEach(n=>historySet.add(n));try{localStorage.setItem(STORE,JSON.stringify([...historySet]));updateHistoryLabel();setStatus('Saved '+currentNewSet.size+' new numbers. Master database now contains '+historySet.size+' unique numbers in this browser.');}catch(e){setStatus('Could not save: browser storage may be full. Download the master backup.');}};
 </script>
 </body></html>
