@@ -49,8 +49,9 @@ footer{font-size:12px;color:#BDBDBD;padding:12px 2px}
 <h2>3. Upload new screenshots</h2>
 <label for="screenshots">Choose screenshot images (multiple allowed)</label>
 <input id="screenshots" type="file" accept="image/*" multiple>
-<p class="hint">Select multiple images at once. OCR runs locally in this browser. Clear, uncropped screenshots give better results.</p>
-<div class="actions"><button id="process">Extract and check duplicates</button></div>
+<p class="hint">You can add screenshots in several rounds. Each new selection is added to the previous ones until you clear the list.</p>
+<p id="screenshotCount" class="hint">0 screenshots queued.</p>
+<div class="actions"><button id="process">Extract all queued screenshots</button><button id="clearScreenshots" class="secondary" type="button">Clear selected screenshots</button></div>
 <progress id="progress" max="100" value="0"></progress><div id="status" aria-live="polite"></div>
 </section>
 <section class="panel">
@@ -74,7 +75,7 @@ footer{font-size:12px;color:#BDBDBD;padding:12px 2px}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let newRows=[],historySet=new Set(),currentNewSet=new Set();
+let newRows=[],historySet=new Set(),currentNewSet=new Set(),selectedScreenshots=[];
 const STORE='indianContactExtractorHistoryV2';
 let masterImportSummary={entries:0,added:0,duplicates:0,errors:[]};
 try{historySet=new Set(JSON.parse(localStorage.getItem(STORE)||'[]').map(normalizeCandidate).filter(Boolean));}catch(e){}
@@ -123,15 +124,31 @@ $('clearHistory').onclick=()=>{if(confirm('Clear the saved master database from 
 $('backup').onclick=()=>{const rows=['Phone',...([...historySet].sort())];download(new Blob([rows.join('\r\n')],{type:'text/csv;charset=utf-8'}),'Contact_Master_Backup.csv');};
 function serial(i){const p=$('prefix').value.trim()||'am',d=Math.max(1,Math.min(8,Number($('digits').value)||3)),s=Math.max(1,Number($('start').value)||1);return p+'-'+String(s+i).padStart(d,'0');}
 function setStatus(s){$('status').textContent=s;}
+function updateScreenshotCount(){
+ $('screenshotCount').textContent=selectedScreenshots.length+' screenshot(s) queued for extraction.';
+ $('process').disabled=selectedScreenshots.length===0;
+}
+$('screenshots').addEventListener('change',e=>{
+ const incoming=[...e.target.files];let added=0;
+ const known=new Set(selectedScreenshots.map(f=>f.name+'|'+f.size+'|'+f.lastModified));
+ incoming.forEach(f=>{const key=f.name+'|'+f.size+'|'+f.lastModified;if(!known.has(key)){selectedScreenshots.push(f);known.add(key);added++;}});
+ e.target.value='';
+ updateScreenshotCount();
+ setStatus(added+' new screenshot(s) added. '+selectedScreenshots.length+' total queued.');
+});
+$('clearScreenshots').onclick=()=>{
+ selectedScreenshots=[];$('screenshots').value='';updateScreenshotCount();setStatus('Screenshot selection cleared.');
+};
+updateScreenshotCount();
 $('process').onclick=async()=>{
- const files=[...$('screenshots').files];if(!files.length){setStatus('Please choose screenshot images first.');return;}
+ const files=[...selectedScreenshots];if(!files.length){setStatus('Please choose screenshot images first.');return;}
  if(!window.Tesseract||!window.XLSX){setStatus('OCR or spreadsheet library could not load. Check internet and refresh.');return;}
  $('process').disabled=true;['xlsx','csv','vcf','saveHistory'].forEach(id=>$(id).disabled=true);$('progress').style.display='block';$('progress').value=0;
- const found=[];let invalidCount=0,worker;
+ const found=[];let invalidCount=0,worker,currentFileIndex=0;
  try{
-  worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text'){$('progress').value=Math.round(((files.indexOf(activeFile)+Math.max(0,m.progress||0))/files.length)*100);}}});
+  worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text'){$('progress').value=Math.round(((currentFileIndex+Math.max(0,m.progress||0))/files.length)*100);}}});
   for(let i=0;i<files.length;i++){
-   const activeFile=files[i];setStatus('Reading screenshot '+(i+1)+' of '+files.length+': '+activeFile.name);
+   const activeFile=files[i];currentFileIndex=i;setStatus('Reading screenshot '+(i+1)+' of '+files.length+': '+activeFile.name);
    const {data:{text}}=await worker.recognize(activeFile);
    const raw=text.match(/(?:\+?91[\s().-]*)?(?:0[\s().-]*)?[6-9](?:[\s().-]*\d){9}/g)||[];
    raw.forEach(x=>{const n=normalizeCandidate(x);if(n)found.push(n);else invalidCount++;});
