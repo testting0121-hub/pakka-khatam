@@ -43,7 +43,7 @@ footer{font-size:12px;color:#BDBDBD;padding:12px 2px}
 <input id="historyFiles" type="file" accept=".xlsx,.xls,.csv,.vcf,text/csv,text/vcard" multiple>
 <p class="hint">You can upload your previous export files or your 20,000-number Excel sheet here whenever available. Numbers are imported and checked by phone number, not by filename.</p>
 <div class="actions"><button class="secondary" id="backup">Download master database backup (CSV)</button><button class="danger" id="clearHistory">Clear saved browser database</button></div>
-<p id="historyStatus" class="hint">Saved unique numbers in this browser: 0</p>
+<p id="historyStatus" class="hint">Saved unique numbers in this browser: 0</p><p id="masterStats" class="hint">Import summary: no master file imported yet.</p>
 </section>
 <section class="panel">
 <h2>3. Upload new screenshots</h2>
@@ -75,10 +75,10 @@ footer{font-size:12px;color:#BDBDBD;padding:12px 2px}
 <script>
 const $=id=>document.getElementById(id);
 let newRows=[],historySet=new Set(),currentNewSet=new Set();
-const STORE='indianContactExtractorHistoryV2';
+const STORE='indianContactExtractorHistoryV2';\nlet masterImportSummary={entries:0,added:0,duplicates:0,errors:[]};
 try{historySet=new Set(JSON.parse(localStorage.getItem(STORE)||'[]').map(normalizeCandidate).filter(Boolean));}catch(e){}
 updateHistoryLabel();
-function updateHistoryLabel(){$('historyStatus').textContent='Saved unique numbers in this browser: '+historySet.size;}
+function updateHistoryLabel(){$('historyStatus').textContent='Saved unique numbers in this browser: '+historySet.size;$('masterStats').textContent='Master database: '+historySet.size+' unique phone numbers saved.';}
 function normalizeCandidate(raw){
  let s=String(raw??'').replace(/[^\d+]/g,'');
  if(s.startsWith('+91'))s=s.slice(3);
@@ -101,11 +101,21 @@ async function readHistoryFile(file){
  return [];
 }
 $('historyFiles').addEventListener('change',async e=>{
- const files=[...e.target.files];let added=0,read=0;
- if(!window.XLSX){$('historyStatus').textContent='Spreadsheet library did not load. Refresh and try again.';return;}
- for(const f of files){try{$('historyStatus').textContent='Reading '+f.name+'...';const nums=await readHistoryFile(f);read+=nums.length;nums.forEach(n=>{if(!historySet.has(n)){historySet.add(n);added++;}});}catch(err){console.error(err);$('historyStatus').textContent='Could not read '+f.name+': '+err.message;}}
- try{localStorage.setItem(STORE,JSON.stringify([...historySet]));}catch(err){$('historyStatus').textContent='Browser storage is full. Download a backup and keep it safe.';}
- updateHistoryLabel();$('historyStatus').textContent='Imported '+read+' valid number occurrence(s); '+added+' were new. Master database total: '+historySet.size+'.';
+ const files=[...e.target.files];let added=0,read=0;const errors=[];
+ if(!files.length){$('historyStatus').textContent='No file selected.';return;}
+ if(!window.XLSX){$('historyStatus').textContent='Spreadsheet library did not load. Check internet, refresh, and retry.';return;}
+ $('historyStatus').textContent='Import started. Reading '+files.length+' file(s)...';
+ for(const f of files){
+  try{$('historyStatus').textContent='Reading '+f.name+' ('+Math.round(f.size/1024)+' KB)...';const nums=await readHistoryFile(f);read+=nums.length;nums.forEach(n=>{if(!historySet.has(n)){historySet.add(n);added++;}});}
+  catch(err){console.error(err);errors.push(f.name+': '+err.message);}
+ }
+ try{localStorage.setItem(STORE,JSON.stringify([...historySet]));}
+ catch(err){errors.push('Could not save browser database: '+err.message);}
+ const duplicates=Math.max(0,read-added);
+ masterImportSummary={entries:read,added,duplicates,errors};
+ updateHistoryLabel();
+ $('historyStatus').textContent=errors.length?'Import finished with '+errors.length+' error(s).':'Import completed successfully.';
+ $('masterStats').textContent='This import: '+read.toLocaleString()+' valid number entries read | '+added.toLocaleString()+' new unique numbers saved | '+duplicates.toLocaleString()+' repeated/already-known entries skipped. Total master database: '+historySet.size.toLocaleString()+' unique numbers.'+(errors.length?' Errors: '+errors.join(' | '):'');
  e.target.value='';
 });
 $('clearHistory').onclick=()=>{if(confirm('Clear the saved master database from this browser? Download a backup first if needed.')){historySet.clear();localStorage.removeItem(STORE);updateHistoryLabel();}};
